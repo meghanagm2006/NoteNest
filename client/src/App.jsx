@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
 
-const API = "http://localhost:5000/notes";
+const API = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/notes`;
 
 export default function App() {
   const [notes, setNotes] = useState([]);
@@ -17,7 +17,7 @@ export default function App() {
       const res = await axios.get(API);
       setNotes(res.data);
     } catch (err) {
-      console.error(err);
+      console.error("Failed to load notes:", err);
     }
   }
 
@@ -29,22 +29,31 @@ export default function App() {
     e.preventDefault();
     if (!title.trim() || !content.trim()) return;
 
-    await axios.post(API, {
-      title,
-      content,
-      pinned: false,
-      tags: [],
-      color: "#fff1c9"
-    });
+    try {
+      await axios.post(API, {
+        title,
+        content,
+        pinned: false,
+        tags: [],
+        color: "#fff1c9"
+      });
 
-    setTitle("");
-    setContent("");
-    loadNotes();
+      setTitle("");
+      setContent("");
+      await loadNotes();
+    } catch (err) {
+      console.error("Failed to create note:", err);
+      alert("Could not create note. Please try again.");
+    }
   }
 
   async function deleteNote(id) {
-    await axios.delete(`${API}/${id}`);
-    loadNotes();
+    try {
+      await axios.delete(`${API}/${id}`);
+      await loadNotes();
+    } catch (err) {
+      console.error("Failed to delete note:", err);
+    }
   }
 
   async function editNote(note) {
@@ -54,19 +63,28 @@ export default function App() {
     const newContent = prompt("Edit content", note.content);
     if (newContent === null || !newContent.trim()) return;
 
-    await axios.put(`${API}/${note.id}`, {
-      title: newTitle,
-      content: newContent
-    });
+    try {
+      await axios.put(`${API}/${note.id}`, {
+        title: newTitle,
+        content: newContent
+      });
 
-    loadNotes();
+      await loadNotes();
+    } catch (err) {
+      console.error("Failed to edit note:", err);
+    }
   }
 
   async function togglePin(note) {
-    await axios.put(`${API}/${note.id}`, {
-      pinned: !note.pinned
-    });
-    loadNotes();
+    try {
+      await axios.put(`${API}/${note.id}`, {
+        pinned: !note.pinned
+      });
+
+      await loadNotes();
+    } catch (err) {
+      console.error("Failed to pin note:", err);
+    }
   }
 
   const visibleNotes = notes.filter(note => {
@@ -84,7 +102,6 @@ export default function App() {
 
   return (
     <div className="dashboard">
-
       <aside className="sidebar">
         <div className="brand">📝 NoteNest</div>
 
@@ -117,7 +134,6 @@ export default function App() {
       </aside>
 
       <main className="main-content">
-
         <div className="topbar">
           <div>
             <span className="eyebrow">YOUR PERSONAL SPACE</span>
@@ -133,7 +149,9 @@ export default function App() {
 
         <div className="welcome-banner">
           <div>
-            <span className="banner-label">A LITTLE SPACE FOR BIG IDEAS</span>
+            <span className="banner-label">
+              A LITTLE SPACE FOR BIG IDEAS
+            </span>
             <h2>Make room for your creativity.</h2>
             <p>Capture your ideas before they fly away.</p>
           </div>
@@ -207,7 +225,6 @@ export default function App() {
             <p>Create your first note and let your ideas bloom.</p>
           </div>
         )}
-
       </main>
     </div>
   );
