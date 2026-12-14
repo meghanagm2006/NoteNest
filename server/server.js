@@ -7,16 +7,18 @@ const { Server } = require("socket.io");
 const app = express();
 const server = http.createServer(app);
 
-// Local frontend + deployed frontend support
+// Allowed frontend origins
 const allowedOrigins = [
   "http://localhost:5173",
-  process.env.FRONTEND_URL
-].filter(Boolean);
+  "https://notenest-indol.vercel.app"
+];
 
 // CORS configuration
 app.use(
   cors({
-    origin: allowedOrigins
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
 
@@ -39,7 +41,7 @@ app.get("/notes", (req, res) => {
   res.json(notes);
 });
 
-// Get a single note
+// Get one note
 app.get("/notes/:id", (req, res) => {
   const note = notes.find(
     item => item.id === Number(req.params.id)
@@ -54,7 +56,7 @@ app.get("/notes/:id", (req, res) => {
   res.json(note);
 });
 
-// Create a note
+// Create note
 app.post("/notes", (req, res) => {
   const {
     title,
@@ -87,7 +89,7 @@ app.post("/notes", (req, res) => {
   res.status(201).json(note);
 });
 
-// Update a note
+// Update note
 app.put("/notes/:id", (req, res) => {
   const id = Number(req.params.id);
 
@@ -112,7 +114,7 @@ app.put("/notes/:id", (req, res) => {
   res.json(notes[index]);
 });
 
-// Delete a note
+// Delete note
 app.delete("/notes/:id", (req, res) => {
   const id = Number(req.params.id);
 
